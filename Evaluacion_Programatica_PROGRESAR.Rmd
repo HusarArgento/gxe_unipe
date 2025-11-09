@@ -1,0 +1,236 @@
+---
+title: "Evaluación Programática del Programa PROGRESAR (Nivel Universitario)"
+author: "Lucas [Apellido]"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+# Introducción
+
+Este documento contiene la **Evaluación Programática** del objetivo: **Incrementar en un 15% la proporción de egresados beneficiarios del Programa PROGRESAR (nivel universitario) que logran insertarse en el mercado laboral formal en un período de 3 años.**
+
+Se evalúa la **coherencia del diseño**: diagnóstico, objetivos, actividades propuestas, recursos y viabilidad operativa. Incluye matriz de indicadores, checklist operativo y ejemplos de código en R para contar con la línea base y preparar cruces administrativos (si se accede a los datos).
+
+------------------------------------------------------------------------
+
+# 1. Marco de la evaluación programática (enfoque)
+
+**Objetivo de la evaluación:** Verificar si el diseño del programa PROGRESAR universitario es capaz de alcanzar la meta planteada, revisando: coherencia interna, pertinencia al público objetivo y viabilidad operativa.
+
+**Preguntas guía principales:**
+
+-   ¿Los objetivos son específicos, medibles y alcanzables?
+-   ¿Las actividades propuestas atacan las causas identificadas del problema?
+-   ¿Los recursos (presupuesto, capacidades) son suficientes y adecuadamente asignados?
+-   ¿Existe una estrategia clara de monitoreo y verificación de resultados?
+
+------------------------------------------------------------------------
+
+# 3. Teoría del Cambio (resumida)
+
+**Insumos** → **Actividades** → **Productos** → **Resultados intermedios** → **Impacto**
+
+-   *Insumos:* Becas, presupuesto para pasantías, equipos universitarios de acompañamiento, convenios con empresas.\
+-   *Actividades:* Tutorías, formación en empleabilidad, intermediación laboral, seguimiento de egresados, convenios de pasantías.\
+-   *Productos:* N° de pasantías ofrecidas; N° de egresados con formación de empleabilidad; bases de datos de seguimiento.\
+-   *Resultados intermedios:* Aumento de empleabilidad observada (12–24 meses).\
+-   *Impacto:* +15% en proporción de egresados con empleo formal a 36 meses.
+
+------------------------------------------------------------------------
+
+# 4. Matriz programática (objetivos, indicadores, fuentes, responsables)
+
+| Nivel | Indicador | Línea base / Meta | Fuente | Responsable |
+|---------------|--------------:|---------------|---------------|---------------|
+| Objetivo de impacto | Proporción de egresados beneficiarios con empleo formal a 36 meses | Baseline: calcular con datos; Meta: +15% relativo / o +15 puntos porcentuales (definir) | ANSES/PROGRESAR; SIU (egresos); SIPA (empleo) | Ministerio de Educación / ANSES / Universidad |
+| Resultado 1 (egreso) | Tasa de egreso de beneficiarios por cohorte | Baseline: XX% | SIU / Universidades | Universidad / Dirección de Becas |
+| Resultado 2 (empleabilidad) | \% de egresados que acceden a pasantías o empleo formal en 12m | Baseline: XX% | Universidades; SIPA | Universidad / Ministerio de Trabajo |
+| Output (actividad) | N° de tutorías y talleres de empleabilidad realizados por año | Meta anual: X talleres | Registros de ejecución (Universidad) | Equipo local de PROGRESAR / Universidad |
+| Input (recurso) | Presupuesto asignado a componentes de empleabilidad | \$ / año | Presupuesto Abierto | Ministerio de Economía / ANSES |
+
+------------------------------------------------------------------------
+
+# 5. Checklist de coherencia (para aplicar en revisión documental y entrevistas)
+
+1.  ¿La meta (+15%) está definida claramente (relativa vs absoluta)?\
+2.  ¿Está definido el denominador (cohorte de egresados)?\
+3.  ¿Se especificó la metodología de verificación (fuentes y periodicidad)?\
+4.  ¿Existen actividades específicas orientadas a empleabilidad y articulación con empresas?\
+5.  ¿Se asignaron recursos explícitos para pasantías, intermediación y seguimiento?\
+6.  ¿Se detallan responsables y cronograma?\
+7.  ¿Se previeron mecanismos de evaluación y ajuste (monitoreo, indicadores)?
+
+------------------------------------------------------------------------
+
+# 6. Fuentes de datos sugeridas (operativas)
+
+-   **ANSES / PROGRESAR:** listados de beneficiarios con DNI, fechas y condición. (Necesario convenio para cruce).\
+-   **SIU / Sistemas de información universitarios:** registros de egresos por DNI, fecha de egreso, carrera y universidad.\
+-   **SIPA / MTEySS / AFIP:** registros de trabajadores con contribuciones; variables: fecha de alta, sector, tipo de contrato.\
+-   **Presupuesto Abierto / Datos.gob.ar:** asignación presupuestaria y datasets complementarios.\
+-   **Encuestas de egresados (universidad):** si existen, útiles para validar calidad del empleo y tiempo de búsqueda.
+
+------------------------------------------------------------------------
+
+# 7. Metodología operacional propuesta (pasos)
+
+1.  **Definir cohortes y denominador:** egresados beneficiarios PROGRESAR del año T (ej. 2025).\
+2.  **Establecer línea base:** calcular proporción empleada formalmente a 0 meses (ej. al momento del egreso o 3 meses post-egreso).\
+3.  **Acuerdos de acceso a datos:** MOU con ANSES, SIU y MTEySS/AFIP para cruces por DNI bajo protocolo de protección (Ley 25.326).\
+4.  **Construcción del dataset maestro:** cruzar ANSES × SIU × SIPA para cada cohorte.\
+5.  **Análisis descriptivo:** tasas de egreso, tasas de empleo a 12/24/36 meses; cohort tracking.\
+6.  **Diseño contrafactual (si es posible):** PSM o DiD usando grupo comparable de no-beneficiarios.\
+7.  **Evaluación de factibilidad:** comparar meta +15% con recursos; análisis de sensibilidad.\
+8.  **Informe final de evaluación programática:** recomendaciones de ajuste de diseño (recursos, actividades, indicadores).
+
+------------------------------------------------------------------------
+
+# 8. Código ejemplo (R) para construir línea base y tasa de inserción (esqueleto)
+
+```{r setup, message=FALSE, warning=FALSE}
+library(dplyr)
+library(lubridate)
+library(readr)
+# librerías para cruces espaciales si hiciera falta: sf
+```
+
+```{r cargar-datos}
+# Archivos ejemplo (reemplazar por reales tras convenios)
+# progresar <- read_csv("anses_progresar_becarios.csv") # id_dni, fecha_inicio, estado
+# egresos <- read_csv("siu_egresados.csv") # id_dni, fecha_egreso, universidad, carrera
+# sipa <- read_csv("sipa_trabajadores.csv") # id_dni, fecha_alta, fecha_baja
+
+# Simulación rápida (ejemplo)
+progresar <- data.frame(id_dni = c("20111111","20112222","20113333","20114444"),
+                        fecha_inicio = as.Date(c("2020-03-01","2021-05-10","2020-08-15","2021-11-20")),
+                        estado = c("activo","activo","activo","activo"),
+                        stringsAsFactors = FALSE)
+
+egresos <- data.frame(id_dni = c("20111111","20112222","20113333"),
+                      fecha_egreso = as.Date(c("2025-06-15","2025-11-20","2025-03-01")),
+                      universidad = c("UBA","UPN","UBA"),
+                      stringsAsFactors = FALSE)
+
+sipa <- data.frame(id_dni = c("20111111","20112222","20119999"),
+                   fecha_alta = as.Date(c("2026-01-10","2025-12-01","2025-07-02")),
+                   stringsAsFactors = FALSE)
+```
+
+```{r construir-cohorte}
+# Definir cohorte 2025
+cohorte <- egresos %>% filter(year(fecha_egreso) == 2025) %>% select(id_dni, fecha_egreso)
+cohorte_progresar <- inner_join(cohorte, progresar, by = "id_dni")
+
+# Cruzar con SIPA para buscar altas dentro de 36 meses
+sipa_36 <- sipa %>% mutate(fecha_alta = as.Date(fecha_alta)) %>%
+  semi_join(cohorte_progresar, by = "id_dni") %>%
+  group_by(id_dni) %>%
+  summarise(tuvo_empleo_36m = any(fecha_alta <= (first(cohorte_progresar$fecha_egreso[cohorte_progresar$id_dni == id_dni]) + months(36))))
+
+# Unir y calcular tasa
+master <- cohorte_progresar %>% left_join(sipa_36, by = "id_dni") %>%
+  mutate(tuvo_empleo_36m = ifelse(is.na(tuvo_empleo_36m), 0, tuvo_empleo_36m))
+
+tasa_insercion_36m <- mean(master$tuvo_empleo_36m)
+tasa_insercion_36m
+```
+
+------------------------------------------------------------------------
+
+# 9. Riesgos y supuestos a documentar
+
+-   Necesidad de acceso a datos administrativos por DNI (MOU).\
+-   Calidad y cobertura de registros (sporadicidad en carga).\
+-   Movilidad laboral y empleo informal no observado en SIPA.\
+-   Cambios en la normativa del programa durante el periodo de evaluación.
+
+------------------------------------------------------------------------
+
+# 10. Recomendaciones concretas de diseño programático
+
+1.  **Especificar la métrica exacta** para la meta (+15%): definir si es puntos porcentuales o porcentaje relativo.\
+2.  **Agregar un componente operativo de empleabilidad** (pasantías, intermediación con empresas, incentivos a la contratación).\
+3.  **Presupuestar y asignar responsables** por el seguimiento de egresados.\
+4.  **Firmar convenios de datos** con ANSES, SIU y MTEySS antes del inicio del seguimiento.\
+5.  **Definir cronograma de medición**: 0 / 12 / 24 / 36 meses y entregables intermedios.
+
+------------------------------------------------------------------------
+
+# Referencias y fuentes operativas
+
+-   ANSES / PROGRESAR (bases de beneficiarios)\
+-   SIU / sistemas universitarios (egresos)\
+-   SIPA / MTEySS (empleo registrado)\
+-   Datos.gob.ar / Presupuesto Abierto
+
+------------------------------------------------------------------------
+
+# Anexos (plantillas de instrumentos)
+
+-   **Plantilla de entrevista para actores clave** (Ministerio, Universidad, empleadores).\
+-   **Formato de tabla para línea base** (CSV con id_dni, fecha_egreso, universidad, tuvo_empleo_12m, tuvo_empleo_24m, tuvo_empleo_36m).
+
+
+Indicadores financieros y de personal
+```{r}
+# paquetes
+library(dplyr)
+library(readr)
+
+# leer datos (ejemplos)
+# presupuesto <- read_csv("presupuesto_prog.csv") # columnas: ano, componente, monto
+# personal <- read_csv("personal_prog.csv") # columnas: unidad, cargo, formado_em_empleabilidad (0/1)
+# becarios <- read_csv("becarios_cohorte.csv") # columnas: id_dni, universidad, ano_egreso
+
+# ejemplo simplificado
+presupuesto <- data.frame(componente = c("transferencias","empleabilidad","operacion"),
+                          monto = c(100000000, 5000000, 2000000))
+personal <- data.frame(unidad = c("coord_general","oficina1","oficina2"),
+                       n_personal = c(3,2,2),
+                       formado = c(1,1,0))
+n_becarios <- 100000
+
+# indicador: % presupuesto a empleabilidad
+p_empleab <- presupuesto %>% filter(componente=="empleabilidad") %>% pull(monto)
+p_total <- sum(presupuesto$monto)
+pct_empleab <- p_empleab / p_total * 100
+
+# indicador: ratio personal/cohorte
+total_personal <- sum(personal$n_personal)
+ratio_personal <- total_personal / n_becarios
+
+# indicador: % personal formado
+pct_formados <- sum(personal$formado)/nrow(personal) * 100
+
+list(pct_empleab = pct_empleab,
+     ratio_personal = ratio_personal,
+     pct_formados = pct_formados)
+
+```
+
+
+Conteo de variables disponibles
+```{r}
+# supongamos listas de variables
+vars_anses <- c("id_dni","fecha_inscripcion","estado","sexo","edad")
+vars_siu   <- c("id_dni","fecha_egreso","universidad","carrera")
+vars_sipa  <- c("id_dni","fecha_alta","sector","tipo_contrato")
+
+vars_minimas <- c("id_dni","fecha_egreso","condicion_progresar","fecha_alta_empleo")
+
+# cuantas de las vars_minimas están disponibles si cruzás catálogos
+vars_disponibles <- unique(c(vars_anses, vars_siu, vars_sipa))
+pct_vars <- sum(vars_minimas %in% vars_disponibles) / length(vars_minimas) * 100
+pct_vars
+
+```
+
+```{r}
+resumen <- data.frame(
+  dimension = c("Financiera","Recursos Humanos","Sistemas de Info","Alianzas"),
+  score = c(pct_empleab, (1/ratio_personal)*100, pct_vars, 2) # ejemplo
+)
+resumen
+
+```
+
